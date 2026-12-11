@@ -9,7 +9,8 @@ import handler from './server.js';
 import { getServerConfig, MCP_PATH } from './config/server.config.js';
 import { Logger, parseLogLevel } from './utils/logger.js';
 
-const { host, port, allowedHosts, allowedOrigins, mcpAuthTokens } = getServerConfig();
+const { host, port, allowedHosts, allowedOrigins, mcpAuthTokens } =
+  getServerConfig();
 const logger = new Logger(parseLogLevel(process.env.LOG_LEVEL));
 
 const nodeHandler = toNodeHandler(handler);
@@ -64,15 +65,20 @@ const server = createServer((req, res) => {
       'WWW-Authenticate': 'Bearer',
       'x-request-id': requestId,
     });
-    res.end(JSON.stringify({
-      jsonrpc: '2.0',
-      error: { code: -32001, message: 'Unauthorized: invalid MCP bearer token' },
-      id: null,
-    }));
+    res.end(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: {
+          code: -32001,
+          message: 'Unauthorized: invalid MCP bearer token',
+        },
+        id: null,
+      }),
+    );
     return;
   }
 
-  const advboxApiKeyHeader = req.headers['x-advbox-api-key'];
+  const advboxApiKeyHeader = req.headers['x-access-token'];
   const advboxApiKey = Array.isArray(advboxApiKeyHeader)
     ? advboxApiKeyHeader[0]?.trim()
     : advboxApiKeyHeader?.trim();
@@ -82,11 +88,16 @@ const server = createServer((req, res) => {
       'Content-Type': 'application/json',
       'x-request-id': requestId,
     });
-    res.end(JSON.stringify({
-      jsonrpc: '2.0',
-      error: { code: -32001, message: 'Unauthorized: missing X-ADVBOX-API-KEY header' },
-      id: null,
-    }));
+    res.end(
+      JSON.stringify({
+        jsonrpc: '2.0',
+        error: {
+          code: -32001,
+          message: 'Unauthorized: missing X-ACCESS-TOKEN header',
+        },
+        id: null,
+      }),
+    );
     return;
   }
 

@@ -21,7 +21,9 @@ export class AdvboxService {
   private readonly stamps: number[] = [];
 
   constructor(options: AdvboxServiceOptions = {}) {
-    this.baseUrl = (options.baseUrl ?? 'https://app.advbox.com.br/api/v1').replace(/\/$/, '');
+    this.baseUrl = (
+      options.baseUrl ?? 'https://app.advbox.com.br/api/v1'
+    ).replace(/\/$/, '');
     this.token = options.token;
     this.maxText = options.maxText ?? 150_000;
     this.maxPerMinute = options.maxPerMinute ?? 30;
@@ -45,7 +47,7 @@ export class AdvboxService {
     if (!effectiveToken) {
       return {
         ok: false,
-        text: 'Token da ADVBOX não configurado. Envie o header X-ADVBOX-API-KEY.',
+        text: 'Token da ADVBOX não configurado. Envie-o pela header X-ACCESS-TOKEN.',
       };
     }
 
@@ -78,7 +80,10 @@ export class AdvboxService {
         });
 
         if (result === undefined) {
-          return { ok: true, text: `${shown}\n204 - Nenhum registro encontrado.` };
+          return {
+            ok: true,
+            text: `${shown}\n204 - Nenhum registro encontrado.`,
+          };
         }
 
         return {
@@ -110,7 +115,10 @@ export class AdvboxService {
         }
 
         if (error.status === 204) {
-          return { ok: true, text: `${shown}\n204 - Nenhum registro encontrado.` };
+          return {
+            ok: true,
+            text: `${shown}\n204 - Nenhum registro encontrado.`,
+          };
         }
 
         if (error.status && error.status >= 300 && error.status < 400) {

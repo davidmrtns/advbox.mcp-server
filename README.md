@@ -71,13 +71,13 @@ The container binds to `0.0.0.0:3000` and exposes `/health/live` and `/health/re
 
 The server exposes read-only tools for account settings, contacts, lawsuits, movements, tasks, transactions and documents.
 
-Set `ADVBOX_API_URL` and use `X-ADVBOX-API-KEY` on each MCP request with the user's ADVBOX API key. `ADVBOX_TOKEN` can be used only as an optional fallback for local development.
+Set `ADVBOX_API_URL` and use `X-ACCESS-TOKEN` on each MCP request with the user's ADVBOX API key. `ADVBOX_TOKEN` can be used only as an optional fallback for local development.
 
 MCP clients must send:
 
 ```http
 Authorization: Bearer <MCP_AUTH_TOKEN>
-X-ADVBOX-API-KEY: <ADVBOX_API_KEY>
+X-ACCESS-TOKEN: <ADVBOX_API_KEY>
 ```
 
 These secrets must not be written to logs or included in URLs.

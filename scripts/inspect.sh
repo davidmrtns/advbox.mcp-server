@@ -14,7 +14,7 @@ if [[ -n "${MCP_INSPECT_TOKEN:-}" ]]; then
 fi
 
 if [[ -n "${ADVBOX_TOKEN:-}" ]]; then
-  inspector_command="$inspector_command --header \"X-ADVBOX-API-KEY: $ADVBOX_TOKEN\""
+  inspector_command="$inspector_command --header \"X-ACCESS-TOKEN: $ADVBOX_TOKEN\""
 fi
 
 exec npx concurrently -k -n server,inspector "npm:start" "$inspector_command"

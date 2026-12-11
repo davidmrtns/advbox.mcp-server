@@ -58,7 +58,7 @@ test('requires MCP authentication and lists Advbox tools', async () => {
         },
         requestInit: {
           headers: {
-            'X-ADVBOX-API-KEY': 'test-advbox-key',
+            'X-ACCESS-TOKEN': 'test-advbox-key',
           },
         },
       }),
