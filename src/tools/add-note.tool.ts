@@ -1,4 +1,4 @@
-import { McpTool } from '../wrappers/tool.wrapper.js';
+import { McpTool } from '@davidmrtns/mcp-server-lib';
 import * as z from 'zod/v4';
 
 export const AddNoteSchema = z.object({

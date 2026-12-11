@@ -15,6 +15,17 @@ npm start
 npm run inspect
 ```
 
+The app installs `@davidmrtns/mcp-server-lib` from GitHub Packages. Configure
+`NODE_AUTH_TOKEN` with a GitHub Personal Access Token (classic) that has
+`read:packages` permission, then install dependencies:
+
+```bash
+npm install
+```
+
+For CI workflows that use `GITHUB_TOKEN`, grant the Advbox repository access to
+the library package under its **Manage Actions access** settings.
+
 For `npm run inspect`, configure these values in `.env`:
 
 ```env
@@ -53,9 +64,14 @@ Browsers send an `Origin` header; non-browser MCP clients normally do not. For a
 Build and run the minimal production image:
 
 ```bash
-docker build -t advbox-mcp-server .
+docker buildx build --secret id=npm_token,env=NODE_AUTH_TOKEN \
+  -f Dockerfile --load -t advbox-mcp-server .
 docker run --rm -p 3000:3000 --env-file .env advbox-mcp-server
 ```
+
+The build requires `NODE_AUTH_TOKEN` so npm can install the private package
+from GitHub Packages. The token is passed as a BuildKit secret and is not stored
+in the image.
 
 The container binds to `0.0.0.0:3000` and exposes `/health/live` and `/health/ready`.
 
@@ -86,10 +102,11 @@ Requests are limited to 30 per minute per server process and API responses are t
 
 ## HTTP utilities and API services
 
-The generic HTTP client lives in [`src/utils/http-client.ts`](/src/utils/http-client.ts):
+The reusable MCP server, HTTP client, REST API service, and tool helpers are
+provided by the [`@davidmrtns/mcp-server-lib`](https://github.com/davidmrtns/mcp-server-lib/packages) package:
 
 ```ts
-import { HttpClient } from './utils/index.js';
+import { HttpClient } from '@davidmrtns/mcp-server-lib';
 
 const api = new HttpClient('https://api.example.com', {
   timeoutMs: 10_000,
@@ -97,7 +114,8 @@ const api = new HttpClient('https://api.example.com', {
 });
 ```
 
-API-specific endpoints belong in [`src/services/`](/src/services) and compose this client:
+Advbox-specific endpoints belong in [`src/services/`](./src/services) and
+compose the library's `RestAPIService`:
 
 ```ts
 import { NotesService } from './services/index.js';

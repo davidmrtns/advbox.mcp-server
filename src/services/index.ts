@@ -6,4 +6,4 @@ export const advboxService = new AdvboxService({
 });
 
 export { AdvboxService };
-export type { AdvboxResult, AdvboxServiceOptions } from './advbox.service.js';
+export type { AdvboxServiceOptions } from './advbox.service.js';

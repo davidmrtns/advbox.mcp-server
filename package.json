@@ -29,6 +29,7 @@
     "typescript-eslint": "^8.73.0"
   },
   "dependencies": {
+    "@davidmrtns/mcp-server-lib": "^0.1.0",
     "@modelcontextprotocol/client": "^2.4.0",
     "@modelcontextprotocol/node": "^2.1.2",
     "@modelcontextprotocol/server": "^2.4.0",
