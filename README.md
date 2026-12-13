@@ -61,7 +61,7 @@ Browsers send an `Origin` header; non-browser MCP clients normally do not. For a
 
 ## Docker
 
-Build and run the minimal production image:
+Build and run the production image locally:
 
 ```bash
 docker buildx build --secret id=npm_token,env=NODE_AUTH_TOKEN \
@@ -71,9 +71,38 @@ docker run --rm -p 3000:3000 --env-file .env advbox-mcp-server
 
 The build requires `NODE_AUTH_TOKEN` so npm can install the private package
 from GitHub Packages. The token is passed as a BuildKit secret and is not stored
-in the image.
+in the image. The image includes AWS Lambda Web Adapter and can also run as a
+regular HTTP container on ECS/Fargate.
 
-The container binds to `0.0.0.0:3000` and exposes `/health/live` and `/health/ready`.
+The container listens on port `3000` and exposes `/health/live` and
+`/health/ready`.
+
+## AWS Lambda
+
+Deploy this container image to Lambda as a container image. Lambda Web Adapter
+starts the existing HTTP server and forwards Lambda HTTP invocations to it, so
+the MCP tools and REST service do not need a Lambda-specific handler.
+
+Configure the function with:
+
+- A timeout appropriate for ADVBOX API requests and MCP calls.
+- `MCP_AUTH_TOKENS` and the existing ADVBOX configuration as Lambda environment
+  variables or secrets.
+- `ALLOWED_HOSTS` containing the hostname used by the Function URL or API
+  Gateway. The server validates the incoming `Host` header.
+- A Function URL configured with **Invoke mode: `RESPONSE_STREAM`** to support
+  MCP streaming responses. The container configures Lambda Web Adapter to use
+  response streaming.
+
+Function URL authentication is separate from the MCP bearer-token check.
+Choose `AWS_IAM` for AWS-authenticated callers or `NONE` only when the endpoint
+is intended to be public and protected by the application's MCP token. If
+using `AWS_IAM`, account for the fact that SigV4 uses the `Authorization`
+header, which the app currently expects to contain the MCP bearer token.
+
+The current tools are request-scoped and do not rely on process-local MCP
+sessions. If future features depend on long-lived subscriptions or state shared
+between requests, that state will need a Lambda-compatible design.
 
 ## Observability
 

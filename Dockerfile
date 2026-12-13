@@ -12,11 +12,16 @@ COPY src ./src
 
 RUN npm run build:docker
 
+FROM public.ecr.aws/awsguru/aws-lambda-adapter:1.1.0 AS lambda-adapter
+
 FROM node:24-alpine AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
-    PORT=3000
+    PORT=3000 \
+    AWS_LWA_PORT=3000 \
+    AWS_LWA_READINESS_CHECK_PATH=/health/ready \
+    AWS_LWA_INVOKE_MODE=response_stream
 
 WORKDIR /app
 
@@ -25,6 +30,7 @@ RUN --mount=type=secret,id=npm_token,required=true \
     NODE_AUTH_TOKEN="$(cat /run/secrets/npm_token)" npm ci --omit=dev && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
+COPY --from=lambda-adapter /lambda-adapter /opt/extensions/lambda-adapter
 
 RUN addgroup -S app && adduser -S app -G app && chown -R app:app /app
 
